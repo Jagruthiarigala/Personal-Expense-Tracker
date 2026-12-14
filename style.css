@@ -255,14 +255,16 @@ body {
   gap: 8px;
 }
 
-.min-tag {
-  font-size: 0.72rem;
+.min-tag-btn {
+  border: 1px solid #99f6e4;
+  font-size: 0.74rem;
   font-weight: 700;
   color: var(--primary-dark);
   background: var(--primary-soft);
-  padding: 2px 8px;
+  padding: 4px 10px;
   border-radius: 999px;
   white-space: nowrap;
+  cursor: pointer;
 }
 
 .total-both-cols {

@@ -1,6 +1,6 @@
 # Personal Expense Tracker (PWA)
 
-A mobile-first **Progressive Web App (PWA)** for recording daily expenses and income in Indian Rupees (`₹`), categorizing spending, tracking **Bank (Online)** vs **Hand Cash (Purse)** balances with a **₹2,000 minimum bank balance** rule, and visualizing monthly spending charts.
+A mobile-first **Progressive Web App (PWA)** for recording daily expenses and income in Indian Rupees (`₹`), categorizing spending, tracking **Bank (Online)** vs **Hand Cash (Purse)** balances with a configurable **minimum bank balance** rule (default `₹2,000`), and visualizing monthly spending charts.
 
 ## Live App (Use on Mobile & Desktop)
 

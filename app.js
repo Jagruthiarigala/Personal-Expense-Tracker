@@ -1,5 +1,6 @@
 const STORAGE_KEY = "personal_expense_tracker_v1";
-const MIN_BANK_BALANCE = 2000;
+const MIN_BALANCE_KEY = "personal_expense_min_bank_balance_v1";
+const DEFAULT_MIN_BANK_BALANCE = 2000;
 
 const PALETTE = [
   "#0f766e",
@@ -38,9 +39,13 @@ const summaryExpense = document.getElementById("summary-expense");
 const summaryIncomeSplit = document.getElementById("summary-income-split");
 const summaryExpenseSplit = document.getElementById("summary-expense-split");
 const bankUsableEl = document.getElementById("bank-usable");
+const bankUsableLabelEl = document.getElementById("bank-usable-label");
 const bankTotalLineEl = document.getElementById("bank-total-line");
 const bankMinAlertEl = document.getElementById("bank-min-alert");
 const cashBalanceEl = document.getElementById("cash-balance");
+const editMinBtn = document.getElementById("edit-min-btn");
+const totalWithMinLabelEl = document.getElementById("total-with-min-label");
+const totalWithoutMinLabelEl = document.getElementById("total-without-min-label");
 const totalWithMinEl = document.getElementById("total-with-min");
 const totalWithoutMinEl = document.getElementById("total-without-min");
 const donutCountPill = document.getElementById("donut-count-pill");
@@ -101,9 +106,18 @@ const infoTxNote = document.getElementById("info-tx-note");
 const infoEditBtn = document.getElementById("info-edit-btn");
 const infoDeleteBtn = document.getElementById("info-delete-btn");
 
+// Min balance modal elements
+const minBackdrop = document.getElementById("min-backdrop");
+const minModal = document.getElementById("min-modal");
+const closeMinBtn = document.getElementById("close-min-btn");
+const cancelMinBtn = document.getElementById("cancel-min-btn");
+const minForm = document.getElementById("min-form");
+const minBalanceInput = document.getElementById("min-balance-input");
+
 // App state
 const now = new Date();
 let transactions = loadTransactions();
+let minBankBalance = loadMinBankBalance();
 let selectedYear = now.getFullYear();
 let selectedMonth = now.getMonth(); // 0-11
 let formType = "expense";
@@ -122,6 +136,23 @@ function loadTransactions() {
 
 function saveTransactions() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(transactions));
+}
+
+function loadMinBankBalance() {
+  try {
+    const raw = localStorage.getItem(MIN_BALANCE_KEY);
+    if (raw === null) return DEFAULT_MIN_BANK_BALANCE;
+    const parsed = Number(raw);
+    return Number.isFinite(parsed) && parsed >= 0
+      ? parsed
+      : DEFAULT_MIN_BANK_BALANCE;
+  } catch {
+    return DEFAULT_MIN_BANK_BALANCE;
+  }
+}
+
+function saveMinBankBalance(value) {
+  localStorage.setItem(MIN_BALANCE_KEY, String(value));
 }
 
 function formatRupees(amount) {
@@ -209,9 +240,9 @@ function calculateBalancesUpToSelectedMonth() {
   });
 
   const bankTotal = bankIncome - bankExpense;
-  const bankUsable = Math.max(0, bankTotal - MIN_BANK_BALANCE);
+  const bankUsable = Math.max(0, bankTotal - minBankBalance);
   const bankShortfall =
-    bankTotal < MIN_BANK_BALANCE ? MIN_BANK_BALANCE - bankTotal : 0;
+    bankTotal < minBankBalance ? minBankBalance - bankTotal : 0;
   const cashBalance = cashIncome - cashExpense;
 
   return {
@@ -438,7 +469,36 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") {
     closeDrawer();
     closeInfoModal();
+    closeMinModal();
   }
+});
+
+// Min Balance Modal
+function openMinModal() {
+  minBalanceInput.value = minBankBalance;
+  minBackdrop.classList.remove("hidden");
+  minModal.classList.remove("hidden");
+  minBalanceInput.focus();
+}
+
+function closeMinModal() {
+  minBackdrop.classList.add("hidden");
+  minModal.classList.add("hidden");
+}
+
+editMinBtn.addEventListener("click", openMinModal);
+closeMinBtn.addEventListener("click", closeMinModal);
+cancelMinBtn.addEventListener("click", closeMinModal);
+minBackdrop.addEventListener("click", closeMinModal);
+
+minForm.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const val = Math.round(parseFloat(minBalanceInput.value) * 100) / 100;
+  if (!Number.isFinite(val) || val < 0) return;
+  minBankBalance = val;
+  saveMinBankBalance(minBankBalance);
+  closeMinModal();
+  render();
 });
 
 // Filters & Category Tabs
@@ -823,6 +883,17 @@ function render() {
     bankMonthExpense
   )} · Cash ${formatRupees(cashMonthExpense)}`;
 
+  const minLabelFormatted = formatRupees(minBankBalance);
+  editMinBtn.textContent = `Min: ${minLabelFormatted} ✎`;
+  bankUsableLabelEl.textContent =
+    minBankBalance > 0
+      ? `Usable after ${minLabelFormatted} min`
+      : "No min balance set";
+  totalWithMinLabelEl.textContent =
+    minBankBalance > 0 ? `Including ${minLabelFormatted} Min` : "Total Balance";
+  totalWithoutMinLabelEl.textContent =
+    minBankBalance > 0 ? "After Removing Min" : "Spendable Balance";
+
   bankUsableEl.textContent = formatRupees(balances.bankUsable);
   bankTotalLineEl.textContent = `Total incl. min: ${formatRupees(
     balances.bankTotal
@@ -831,7 +902,7 @@ function render() {
   if (balances.bankShortfall > 0) {
     bankMinAlertEl.textContent = `${formatRupees(
       balances.bankShortfall
-    )} below ₹2,000 min`;
+    )} below ${minLabelFormatted} min`;
     bankMinAlertEl.classList.remove("hidden");
   } else {
     bankMinAlertEl.classList.add("hidden");

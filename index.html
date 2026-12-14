@@ -105,7 +105,7 @@
         <div class="summary-card bank">
           <span class="summary-label">Bank Account (Online)</span>
           <span id="bank-usable" class="summary-value">₹0</span>
-          <span class="summary-sub">Usable after ₹2,000 min</span>
+          <span id="bank-usable-label" class="summary-sub">Usable after ₹2,000 min</span>
           <span id="bank-total-line" class="summary-sub strong-sub">Total incl. min: ₹0</span>
           <span id="bank-min-alert" class="min-alert hidden"></span>
         </div>
@@ -117,15 +117,17 @@
         <div class="summary-card total-both">
           <div class="total-both-header">
             <span class="summary-label">Total Balance (Bank + Hand Cash)</span>
-            <span class="min-tag">Min ₹2,000 rule</span>
+            <button type="button" id="edit-min-btn" class="min-tag-btn">
+              Min: ₹2,000 ✎
+            </button>
           </div>
           <div class="total-both-cols">
             <div class="total-col">
-              <span class="total-col-label">Including ₹2,000 Min</span>
+              <span id="total-with-min-label" class="total-col-label">Including ₹2,000 Min</span>
               <span id="total-with-min" class="summary-value total-val">₹0</span>
             </div>
             <div class="total-col">
-              <span class="total-col-label">After Removing Min</span>
+              <span id="total-without-min-label" class="total-col-label">After Removing Min</span>
               <span id="total-without-min" class="summary-value spendable-val">₹0</span>
             </div>
           </div>
@@ -416,6 +418,54 @@
         Delete
       </button>
     </div>
+  </div>
+
+  <!-- Set Minimum Bank Balance Modal -->
+  <div id="min-backdrop" class="backdrop hidden"></div>
+  <div
+    id="min-modal"
+    class="modal hidden"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="min-modal-title"
+  >
+    <div class="modal-header">
+      <h2 id="min-modal-title">Bank Minimum Balance</h2>
+      <button
+        type="button"
+        id="close-min-btn"
+        class="close-btn"
+        aria-label="Close modal"
+      >
+        ✕
+      </button>
+    </div>
+
+    <form id="min-form" class="modal-body">
+      <label class="field compact">
+        <span>Minimum Fixed Amount (₹)</span>
+        <div class="amount-input-wrap">
+          <span class="currency-prefix">₹</span>
+          <input
+            type="number"
+            id="min-balance-input"
+            min="0"
+            step="1"
+            inputmode="numeric"
+            required
+          />
+        </div>
+      </label>
+      <p class="summary-sub">
+        Set to ₹0 if your bank account has no minimum balance rule.
+      </p>
+      <div class="modal-actions">
+        <button type="submit" class="btn primary">Save</button>
+        <button type="button" id="cancel-min-btn" class="btn secondary">
+          Cancel
+        </button>
+      </div>
+    </form>
   </div>
 
   <script src="app.js"></script>
