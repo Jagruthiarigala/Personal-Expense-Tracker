@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f766e" />
+  <title>Personal Expense Tracker</title>
+  <link rel="icon" type="image/png" href="icon-192.png" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="manifest" href="manifest.json" />
+</head>
+<body>
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-left">
+        <button
+          type="button"
+          id="menu-btn"
+          class="menu-btn"
+          aria-label="Open menu"
+        >
+          ☰
+        </button>
+        <h1 class="topbar-title">Expense Tracker</h1>
+      </div>
+      <button type="button" id="topbar-add-btn" class="topbar-add-btn">
+        + Add
+      </button>
+    </div>
+  </header>
+
+  <!-- Side Menu Backdrop & Drawer -->
+  <div id="drawer-backdrop" class="backdrop hidden"></div>
+  <aside id="side-drawer" class="drawer" aria-label="Side Menu">
+    <div class="drawer-header">
+      <h2>Menu</h2>
+      <button
+        type="button"
+        id="close-drawer-btn"
+        class="close-btn"
+        aria-label="Close menu"
+      >
+        ✕
+      </button>
+    </div>
+
+    <nav class="drawer-nav">
+      <button type="button" class="nav-item active" data-view="overview">
+        <span>Monthly Overview</span>
+      </button>
+      <button type="button" class="nav-item" data-view="add">
+        <span>＋ Add Transaction</span>
+      </button>
+      <button type="button" class="nav-item" data-view="transactions">
+        <span>Transactions</span>
+        <span id="nav-tx-count" class="nav-badge">0</span>
+      </button>
+      <button type="button" class="nav-item" data-view="categories">
+        <span>Category Breakdown</span>
+      </button>
+    </nav>
+  </aside>
+
+  <main class="app">
+    <!-- Month Switcher -->
+    <section class="month-bar" aria-label="Select month">
+      <button
+        type="button"
+        id="month-prev-btn"
+        class="month-nav-btn"
+        aria-label="Previous month"
+      >
+        ‹
+      </button>
+      <span id="month-label" class="month-label">December 2026</span>
+      <button
+        type="button"
+        id="month-next-btn"
+        class="month-nav-btn"
+        aria-label="Next month"
+      >
+        ›
+      </button>
+    </section>
+
+    <!-- View 1: Monthly Overview & Charts -->
+    <section id="view-overview" class="view">
+      <!-- Monthly Income & Expense -->
+      <div class="flow-grid" aria-label="Monthly income and expense">
+        <div class="summary-card income">
+          <span class="summary-label">Month Income</span>
+          <span id="summary-income" class="summary-value">₹0</span>
+          <span id="summary-income-split" class="summary-sub">Bank ₹0 · Cash ₹0</span>
+        </div>
+        <div class="summary-card expense">
+          <span class="summary-label">Month Expense</span>
+          <span id="summary-expense" class="summary-value">₹0</span>
+          <span id="summary-expense-split" class="summary-sub">Bank ₹0 · Cash ₹0</span>
+        </div>
+      </div>
+
+      <!-- Bank & Hand Cash Balances -->
+      <div class="balance-grid" aria-label="Available balances">
+        <div class="summary-card bank">
+          <span class="summary-label">Bank Account (Online)</span>
+          <span id="bank-usable" class="summary-value">₹0</span>
+          <span class="summary-sub">Usable after ₹2,000 min</span>
+          <span id="bank-total-line" class="summary-sub strong-sub">Total incl. min: ₹0</span>
+          <span id="bank-min-alert" class="min-alert hidden"></span>
+        </div>
+        <div class="summary-card cash">
+          <span class="summary-label">Hand Cash (Purse)</span>
+          <span id="cash-balance" class="summary-value">₹0</span>
+          <span class="summary-sub">Available in purse</span>
+        </div>
+        <div class="summary-card total-both">
+          <div class="total-both-header">
+            <span class="summary-label">Total Balance (Bank + Hand Cash)</span>
+            <span class="min-tag">Min ₹2,000 rule</span>
+          </div>
+          <div class="total-both-cols">
+            <div class="total-col">
+              <span class="total-col-label">Including ₹2,000 Min</span>
+              <span id="total-with-min" class="summary-value total-val">₹0</span>
+            </div>
+            <div class="total-col">
+              <span class="total-col-label">After Removing Min</span>
+              <span id="total-without-min" class="summary-value spendable-val">₹0</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Monthly Expense Donut Chart -->
+      <div class="card chart-card">
+        <div class="card-header">
+          <h2>Monthly Expense by Category</h2>
+          <span id="donut-count-pill" class="section-hint">0 entries</span>
+        </div>
+        <div id="donut-content" class="donut-layout">
+          <div class="donut-wrap">
+            <svg id="donut-svg" viewBox="0 0 180 180" aria-label="Expense donut chart"></svg>
+            <div class="donut-center">
+              <span class="donut-center-label">Spent</span>
+              <span id="donut-total" class="donut-center-value">₹0</span>
+            </div>
+          </div>
+          <ul id="donut-legend" class="donut-legend"></ul>
+        </div>
+        <p id="donut-empty" class="empty-inline hidden">
+          No expenses recorded for this month yet.
+        </p>
+      </div>
+
+      <!-- Daily Spending Bar Chart -->
+      <div class="card chart-card">
+        <div class="card-header">
+          <h2>Daily Spending</h2>
+          <span id="bar-highlight" class="section-hint">Peak: ₹0</span>
+        </div>
+        <div id="bar-chart-wrap" class="bar-chart-wrap">
+          <svg id="bar-svg" aria-label="Daily spending bar chart"></svg>
+        </div>
+        <p id="bar-empty" class="empty-inline hidden">
+          Add an expense to see daily spending trends.
+        </p>
+      </div>
+
+      <!-- Recent Transactions -->
+      <div class="card">
+        <div class="card-header">
+          <h2>Recent This Month</h2>
+          <button type="button" id="view-all-tx-btn" class="link-btn">
+            View all
+          </button>
+        </div>
+        <ul id="recent-list" class="tx-list compact"></ul>
+        <p id="recent-empty" class="empty-inline hidden">
+          No transactions for this month yet. Tap "+ Add" to record one.
+        </p>
+      </div>
+    </section>
+
+    <!-- View 2: Add / Edit Transaction -->
+    <section id="view-add" class="card view hidden">
+      <h2 id="form-heading" class="view-title">Add Transaction</h2>
+
+      <div class="type-toggle" role="group" aria-label="Transaction type">
+        <button
+          type="button"
+          id="type-expense-btn"
+          class="type-btn expense active"
+          data-type="expense"
+        >
+          Expense
+        </button>
+        <button
+          type="button"
+          id="type-income-btn"
+          class="type-btn income"
+          data-type="income"
+        >
+          Income
+        </button>
+      </div>
+
+      <form id="tx-form" class="form">
+        <label class="field">
+          <span>Amount (₹) *</span>
+          <div class="amount-input-wrap">
+            <span class="currency-prefix">₹</span>
+            <input
+              type="number"
+              id="amount-input"
+              placeholder="0"
+              step="0.01"
+              min="0.01"
+              inputmode="decimal"
+              required
+            />
+          </div>
+        </label>
+
+        <div class="field">
+          <span id="mode-label">Paid Via *</span>
+          <div class="mode-toggle" role="group" aria-label="Payment method">
+            <button
+              type="button"
+              id="mode-bank-btn"
+              class="mode-btn active"
+              data-mode="bank"
+            >
+              Bank (Online)
+            </button>
+            <button
+              type="button"
+              id="mode-cash-btn"
+              class="mode-btn"
+              data-mode="cash"
+            >
+              Hand Cash (Purse)
+            </button>
+          </div>
+        </div>
+
+        <div class="row">
+          <label class="field">
+            <span>Category *</span>
+            <input
+              type="text"
+              id="category-input"
+              placeholder="e.g., Food, Travel, Bills"
+              maxlength="40"
+              required
+            />
+          </label>
+
+          <label class="field">
+            <span>Date *</span>
+            <input type="date" id="date-input" required />
+          </label>
+        </div>
+
+        <label class="field">
+          <span>Note / Description</span>
+          <input
+            type="text"
+            id="note-input"
+            placeholder="e.g., Lunch, Metro recharge, Freelance..."
+            maxlength="120"
+          />
+        </label>
+
+        <div class="form-actions">
+          <button type="submit" id="submit-btn" class="btn primary">
+            Save Transaction
+          </button>
+          <button type="button" id="cancel-form-btn" class="btn secondary">
+            Cancel
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- View 3: Transactions List -->
+    <section id="view-transactions" class="view hidden">
+      <div class="section-header">
+        <h2 class="view-title">Transactions</h2>
+        <span id="tx-filtered-total" class="section-hint">0 items</span>
+      </div>
+
+      <div class="filters card">
+        <label class="field compact">
+          <span>Type</span>
+          <select id="filter-type">
+            <option value="all">All</option>
+            <option value="expense">Expenses</option>
+            <option value="income">Income</option>
+          </select>
+        </label>
+        <label class="field compact">
+          <span>Method</span>
+          <select id="filter-mode">
+            <option value="all">All</option>
+            <option value="bank">Bank (Online)</option>
+            <option value="cash">Hand Cash</option>
+          </select>
+        </label>
+        <label class="field compact filter-cat-span">
+          <span>Category</span>
+          <select id="filter-category">
+            <option value="all">All Categories</option>
+          </select>
+        </label>
+      </div>
+
+      <ul id="tx-list" class="tx-list"></ul>
+      <p id="tx-empty" class="empty-state hidden">
+        No matching transactions for this month.
+      </p>
+    </section>
+
+    <!-- View 4: Category Breakdown -->
+    <section id="view-categories" class="view hidden">
+      <div class="section-header">
+        <h2 class="view-title">Category Breakdown</h2>
+        <span id="cat-total-pill" class="section-hint">₹0</span>
+      </div>
+
+      <div class="type-toggle" role="tablist">
+        <button
+          type="button"
+          id="cat-tab-expense"
+          class="type-btn expense active"
+          data-cat-type="expense"
+        >
+          Expenses
+        </button>
+        <button
+          type="button"
+          id="cat-tab-income"
+          class="type-btn income"
+          data-cat-type="income"
+        >
+          Income
+        </button>
+      </div>
+
+      <ul id="category-breakdown-list" class="breakdown-list"></ul>
+      <p id="category-breakdown-empty" class="empty-state hidden">
+        No entries in this category view for the selected month.
+      </p>
+    </section>
+  </main>
+
+  <!-- Transaction Info Modal -->
+  <div id="info-backdrop" class="backdrop hidden"></div>
+  <div
+    id="info-modal"
+    class="modal hidden"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="info-modal-title"
+  >
+    <div class="modal-header">
+      <h2 id="info-modal-title">Transaction Info</h2>
+      <button
+        type="button"
+        id="close-info-btn"
+        class="close-btn"
+        aria-label="Close modal"
+      >
+        ✕
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <div class="info-row">
+        <span class="info-label">Amount</span>
+        <p id="info-tx-amount" class="info-value strong"></p>
+      </div>
+      <div class="info-grid">
+        <div class="info-row">
+          <span class="info-label">Type</span>
+          <p id="info-tx-type" class="info-value"></p>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Category</span>
+          <p id="info-tx-category" class="info-value"></p>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Method</span>
+          <p id="info-tx-mode" class="info-value"></p>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Date</span>
+          <p id="info-tx-date" class="info-value"></p>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Recorded On</span>
+          <p id="info-tx-created" class="info-value"></p>
+        </div>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Note</span>
+        <p id="info-tx-note" class="info-value"></p>
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button type="button" id="info-edit-btn" class="btn primary">
+        Edit
+      </button>
+      <button type="button" id="info-delete-btn" class="btn danger">
+        Delete
+      </button>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
