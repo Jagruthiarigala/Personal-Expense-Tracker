@@ -4,8 +4,6 @@ A mobile-first **Progressive Web App (PWA)** for recording daily expenses and in
 
 ## Live App (Use on Mobile & Desktop)
 
-Once **GitHub Pages** is enabled on this repository, open:
-
 **[https://jagruthiarigala.github.io/personal-expense-tracker/](https://jagruthiarigala.github.io/personal-expense-tracker/)**
 
 ### Install on Your Phone
@@ -31,14 +29,14 @@ Once **GitHub Pages** is enabled on this repository, open:
 
 ```text
 Personal_Expense_Tracker/
-├── index.html      # App layout, side drawer, charts, and modal
-├── style.css       # Mobile-first responsive styling
-├── app.js          # Balances, SVG charts, filters, and localStorage
-├── manifest.json   # PWA metadata and app icons
-├── sw.js           # Service worker for offline caching
-├── icon-192.png    # 192x192 app icon
-├── icon-512.png    # 512x512 app icon
-└── README.md       # Documentation
+├── index.html     
+├── style.css      
+├── app.js         
+├── manifest.json  
+├── sw.js          
+├── icon-192.png   
+├── icon-512.png   
+└── README.md      
 ```
 
 ---
