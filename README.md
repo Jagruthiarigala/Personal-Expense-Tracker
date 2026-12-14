@@ -4,7 +4,7 @@ A mobile-first **Progressive Web App (PWA)** for recording daily expenses and in
 
 ## Live App (Use on Mobile & Desktop)
 
-**[https://jagruthiarigala.github.io/personal-expense-tracker/](https://jagruthiarigala.github.io/personal-expense-tracker/)**
+https://jagruthiarigala.github.io/Personal-Expense-Tracker/
 
 ### Install on Your Phone
 - **Android (Chrome):** Open the link → tap **⋮** → **Add to Home screen** → **Install**
